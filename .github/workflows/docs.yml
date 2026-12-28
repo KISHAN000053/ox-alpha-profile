@@ -1,0 +1,26 @@
+name: Documentation references
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check-profile-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact case and raw profile URL
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path('README.md').read_text()
+          assert Path('Mind.md').is_file(), 'Missing actual profile file'
+          for link in re.findall(r'\]\(([^)]+)\)', text):
+              if not link.startswith(('https://', 'http://', '#')):
+                  assert Path(link).is_file(), f'Broken local link: {link}'
+          assert 'https://raw.githubusercontent.com/KISHAN000053/ox-alpha-profile/main/Mind.md' in text
+          assert 'YOUR_USERNAME' not in text
+          print('Profile references match the tracked filename and repository.')
+          PY
